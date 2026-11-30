@@ -4424,7 +4424,11 @@ TIP.expand='هر جملهٔ عامل اول را در همهٔ جمله‌های
 let G=null,R=null,TO=[],IV=0,FX=new Set(),AC=null;
 const calm=()=>document.documentElement.dataset.motion==='off'||matchMedia('(prefers-reduced-motion:reduce)').matches;
 const later=(f,ms)=>{const id=setTimeout(()=>{TO=TO.filter(x=>x!==id);f()},ms);TO.push(id)};
-function clearTurn(){clearInterval(IV);IV=0;TO.forEach(clearTimeout);TO=[];FX.forEach(e=>e.remove());FX.clear()}
+const quizFooter=document.getElementById('algebra-answer-hint');
+function clearTurn(){
+  clearInterval(IV);IV=0;TO.forEach(clearTimeout);TO=[];FX.forEach(e=>e.remove());FX.clear();
+  if(R?.mode==='quiz'){quizFooter.hidden=true;quizFooter.textContent=''}
+}
 function stop(){clearTurn();G=R=null}
 
 /* صدا: از کلید قطع صدای سایت و کنترل‌های صدای Math Arena پیروی می‌کند */
@@ -4543,6 +4547,8 @@ function paint(){
     `<span class="am-pill">مرحله <b>${fa(G.i+1)}</b> از ${fa(S.n)}</span>${G.pl>1?`<span class="am-pill">${safe(P.name)}</span>`:''}<span class="am-pill">${MODES[R.mode]}</span><span class="am-pill">درست <b>${fa(P.ok)}</b> · خطا <b>${fa(P.bad)}</b></span>${P.streak>=3?`<span class="am-pill am-streak">🔥 ${fa(P.streak)} پیاپی</span>`:''}<button type="button" class="ar-secondary am-mini" data-am="again">شروع مجدد</button><button type="button" class="ar-secondary am-mini" data-am="quit">خروج</button>`;
   $('#am-eq').innerHTML=`<bdi class="am-ex">${fH(g.A)} × ${fH(g.B)} = ${R.done?pH(g.sh?g.sh.res:pmul(g.A,g.B)):'؟'}</bdi>`;
   if(R.mode==='quiz'){
+    quizFooter.textContent=fa(R.correct+1);
+    quizFooter.hidden=false;
     $('#am-grid').parentElement.hidden=true;$('#am-form').hidden=true;$('#am-pad').hidden=true;$('#am-tray').hidden=true;
     const choices=$('#am-choices');choices.hidden=false;
     choices.innerHTML=R.options.map((terms,i)=>{
@@ -4764,6 +4770,7 @@ function handoff(){
 
 }
 function finish(){
+  clearTurn();
   const B=window.MathStudioArenaBridge;
   const ps=G.players.map(p=>{
     const total=Math.max(1,p.ok+p.bad),accuracy=p.ok/total;
